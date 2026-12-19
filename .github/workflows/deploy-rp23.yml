@@ -1,0 +1,25 @@
+name: Deploy rp23
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip site and commit
+        run: |
+          rm -rf assets
+          unzip -o site-rp23.zip
+          rm site-rp23.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "Deploy rp23 (20261218-rp23)" || echo "nothing to commit"
+          git push
+      - name: Self-delete workflow
+        run: |
+          git rm .github/workflows/deploy-rp23.yml
+          git commit -m "Remove deploy-rp23 workflow"
+          git push
